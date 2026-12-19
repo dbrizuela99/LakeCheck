@@ -9,11 +9,27 @@ import java.util.List;
 @RestController
 public class LakeController {
 
-    @GetMapping("/api/lakes")
-    public List<Lake> getLakes(){
+    //the repo to talk to the DB
+    private final LakeRepository lakeRepository;
 
-        return List.of(new Lake("Lewisville", "08052800"), new Lake("Grapevine", "08054500"),
-                new Lake("Ray Roberts", "08051100"), new Lake("Lavon", "08060500"),
-                new Lake("Ray Hubbard", "08061550"));
+    public LakeController(LakeRepository lakeRepository){
+        this.lakeRepository = lakeRepository;
+    }
+
+    @GetMapping("/api/lakes")
+    public List<LakeResponse> getLakes(){
+
+        //get the lakes from the Lake table using the repo
+        List<Lake> lakes = lakeRepository.findAll();
+
+        //now make each lake into a lake response
+        List<LakeResponse> responses = new ArrayList<>();
+        for(Lake lake:lakes){
+            responses.add(new LakeResponse(lake.getId(), lake.getName(), lake.getLatitude(), lake.getLongitude(),
+                    lake.getNormalLevel()));
+        }
+
+        return responses;
+
     }
 }
