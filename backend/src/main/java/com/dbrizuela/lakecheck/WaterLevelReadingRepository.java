@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 
 //the repo that will actually query to the DB
 @Repository
@@ -23,4 +24,8 @@ public interface WaterLevelReadingRepository extends JpaRepository<WaterLevelRea
                     "VALUES(:measuredAt, :lakeId, :value) ON CONFLICT (lake_id, measured_at) DO NOTHING",
             nativeQuery = true)
     int insertIfNew(@Param("measuredAt") Instant measuredAt, @Param("lakeId") Long lakeId, @Param("value")BigDecimal value);
+
+    //instead of writing SQL springboot derives the method (returns the latest reading of a lake measurement) <Optional> in case no readings
+    //returns Optional
+    Optional<WaterLevelReading> findFirstByLakeOrderByMeasuredAtDesc(Lake lake);
 }

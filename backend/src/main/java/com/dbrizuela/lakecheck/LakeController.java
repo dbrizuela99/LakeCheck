@@ -9,28 +9,18 @@ import java.util.List;
 @RestController
 public class LakeController {
 
-    //the repo to talk to the DB
-    private final LakeRepository lakeRepository;
+    //inject the service
+    LakeService lakeService;
 
-    //let springboot initialize the repo
-    public LakeController(LakeRepository lakeRepository){
-        this.lakeRepository = lakeRepository;
+    //constructor that spring will auto fill
+    public LakeController(LakeService lakeService){
+        this.lakeService = lakeService;
     }
+
 
     @GetMapping("/api/lakes")
     public List<LakeResponse> getLakes(){
-
-        //get the lakes from the Lake table using the repo
-        List<Lake> lakes = lakeRepository.findAll();
-
-        //now make each lake into a lake response
-        List<LakeResponse> responses = new ArrayList<>();
-        for(Lake lake:lakes){
-            responses.add(new LakeResponse(lake.getId(), lake.getName(), lake.getLatitude(), lake.getLongitude(),
-                    lake.getNormalLevel()));
-        }
-
-        return responses;
-
+        //now only call the service method since all logic lives in there
+        return lakeService.getAllLakes();
     }
 }
