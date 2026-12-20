@@ -12,6 +12,7 @@ public class LakeController {
     //the repo to talk to the DB
     private final LakeRepository lakeRepository;
 
+    //let springboot initialize the repo
     public LakeController(LakeRepository lakeRepository){
         this.lakeRepository = lakeRepository;
     }

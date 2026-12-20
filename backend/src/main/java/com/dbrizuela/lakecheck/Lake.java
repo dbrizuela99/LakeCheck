@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 
 import java.math.BigDecimal;
 
+//lake entity class that matches the lake table (this makes the rows into java objects)
 @Entity
 public class Lake {
 
