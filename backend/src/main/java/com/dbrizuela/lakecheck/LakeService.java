@@ -1,6 +1,8 @@
 package com.dbrizuela.lakecheck;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -23,6 +25,25 @@ public class LakeService {
         this.waterLevelReadingRepository = waterLevelReadingRepository;
     }
 
+
+    //method for creating a LakeResponse from Lake and WaterLevelReading
+    private LakeResponse toResponse(Lake lake){
+
+        //use the derrived query and grab that reading
+        Optional<WaterLevelReading> reading = waterLevelReadingRepository.findFirstByLakeOrderByMeasuredAtDesc(lake);
+
+        //check if is else make it null
+        WaterLevelReading waterLevelReading = reading.orElse(null);
+
+        //grab the readings
+        BigDecimal currentLevel = (waterLevelReading != null) ? waterLevelReading.getValue() : null;
+        Instant measuredAt = (waterLevelReading != null) ? waterLevelReading.getMeasuredAt() : null;
+
+        //now that we have the reading and the lake we can make a response so combine it
+        return new LakeResponse(lake.getId(), lake.getName(), lake.getLatitude(),
+                lake.getLongitude(), lake.getNormalLevel(), currentLevel, measuredAt);
+    }
+
     //method for returning all the lakes and their values
     public List<LakeResponse> getAllLakes(){
 
@@ -34,22 +55,23 @@ public class LakeService {
         //for each lake get its measured value and time from the water repo
         for(Lake lake: lakes){
 
-            //use the derrived query and grab that reading
-            Optional<WaterLevelReading> reading = waterLevelReadingRepository.findFirstByLakeOrderByMeasuredAtDesc(lake);
-
-            //make sure the values are not null for that lake
-            WaterLevelReading latest = reading.orElse(null);
-
-            BigDecimal currentLevel = (latest != null) ? latest.getValue() : null;
-            Instant measuredAt = (latest != null) ? latest.getMeasuredAt() : null;
-
-            //now that we have the reading and the lake we can make a response
-            //make sure that we .orElse(null) so if no readings we get null instead of a crash
-            responses.add(new LakeResponse(lake.getId(), lake.getName(), lake.getLatitude(),
-                    lake.getLongitude(), lake.getNormalLevel(), currentLevel, measuredAt));
+            responses.add(toResponse(lake));
         }
 
         return  responses;
+    }
+
+    //method to get one specific lake
+    public LakeResponse getLakeById(Long id){
+
+        //get the lake from the id (check if the id is existing to throw)
+        Optional<Lake> lakeRepo = lakeRepository.findById(id);
+
+        //if it is empty throw 404 (not found) so that the controller shows it
+        Lake lake = lakeRepo.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lake was not found by that ID"));
+
+        //since it is valid now just get the response and return it
+        return toResponse(lake);
 
     }
 }

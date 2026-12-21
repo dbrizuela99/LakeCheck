@@ -1,6 +1,7 @@
 package com.dbrizuela.lakecheck;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
@@ -22,5 +23,12 @@ public class LakeController {
     public List<LakeResponse> getLakes(){
         //now only call the service method since all logic lives in there
         return lakeService.getAllLakes();
+    }
+
+    //method for grabbing lakes by ID pathvariable id
+    @GetMapping("/api/lakes/{id}")
+    public LakeResponse getLakeById(@PathVariable Long id){
+
+        return lakeService.getLakeById(id);
     }
 }
