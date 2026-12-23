@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +45,15 @@ public class LakeService {
                 lake.getLongitude(), lake.getNormalLevel(), currentLevel, measuredAt);
     }
 
+    private Lake findLakeOrThrow(Long id){
+
+        //get the lake from the id (check if the id is existing to throw)
+        Optional<Lake> lakeResponse = lakeRepository.findById(id);
+
+        //if it is empty throw 404 (not found) so that the controller shows it or return the lake
+        return lakeResponse.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lake was not found by that ID"));
+    }
+
     //method for returning all the lakes and their values
     public List<LakeResponse> getAllLakes(){
 
@@ -64,14 +74,31 @@ public class LakeService {
     //method to get one specific lake
     public LakeResponse getLakeById(Long id){
 
-        //get the lake from the id (check if the id is existing to throw)
-        Optional<Lake> lakeRepo = lakeRepository.findById(id);
-
         //if it is empty throw 404 (not found) so that the controller shows it
-        Lake lake = lakeRepo.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lake was not found by that ID"));
+        Lake lake = findLakeOrThrow(id);
 
         //since it is valid now just get the response and return it
         return toResponse(lake);
 
+    }
+
+    //method/logic for finding the readings of a lake
+    public List<ReadingResponse> getReadings(Long id){
+
+        List<ReadingResponse> responses = new ArrayList<>();
+
+        Lake lake = findLakeOrThrow(id);
+
+        // for the query we want all the data for the last 30 days
+        Instant since = Instant.now().minus(30, ChronoUnit.DAYS);
+
+        List<WaterLevelReading> readingValues = waterLevelReadingRepository.findAllByLakeAndMeasuredAtAfterOrderByMeasuredAtAsc(lake, since);
+
+        //now loop through all values and add them to the response
+        for(WaterLevelReading reading: readingValues){
+            responses.add(new ReadingResponse(reading.getValue(), reading.getMeasuredAt()));
+        }
+
+        return  responses;
     }
 }

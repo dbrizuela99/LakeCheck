@@ -13,7 +13,7 @@ public class LakeController {
     //inject the service
     LakeService lakeService;
 
-    //constructor that spring will auto fill
+    //constructor that spring will autofill
     public LakeController(LakeService lakeService){
         this.lakeService = lakeService;
     }
@@ -30,5 +30,12 @@ public class LakeController {
     public LakeResponse getLakeById(@PathVariable Long id){
 
         return lakeService.getLakeById(id);
+    }
+
+    //method for getting 30-day readings of a lake
+    @GetMapping("/api/lakes/{id}/readings")
+    public List<ReadingResponse> getReadings(@PathVariable Long id){
+
+        return lakeService.getReadings(id);
     }
 }

@@ -45,8 +45,6 @@ public class Lake {
         return longitude;
     }
 
-
-
     public String getUsgsId() {
         return usgsId;
     }
