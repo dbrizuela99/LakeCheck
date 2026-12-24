@@ -27,13 +27,12 @@ function App() {
   return (
     <>
       <h1>LakeCheck</h1>
-      <p>{lakes.length}</p>
       <ul>
         {/* unordered list */}
         {lakes.map(lake => (
             <li key={lake.id}>{lake.name}, latitude: {lake.latitude} longitude {lake.longitude},
-              normal water level: {lake.normalLevel}, current water level: {lake.currentLevel}
-               measured at: {lake.measuredAt}</li>
+              normal water level: {lake.normalLevel}, current water level: {lake.currentLevel},
+              measured at: {lake.measuredAt}</li>
         ))
         }
       </ul>
