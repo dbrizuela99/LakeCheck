@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import './App.css'
 import type { Lake } from './types';
 import LakeCard from "./components/LakeCard.tsx";
+import LakeMap from "./components/LakeMap.tsx";
 
 
 function App() {
@@ -21,6 +22,8 @@ function App() {
     return (
         <>
             <h1>LakeCheck</h1>
+
+            <LakeMap lakes={lakes} />
             {/* map each lake into a card key being the id and the lake being the lake using the component LakeCard*/}
             {lakes.map(lake => (
                 <LakeCard key={lake.id} lake={lake} />
