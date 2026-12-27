@@ -1,17 +1,9 @@
 import {useEffect, useState} from 'react'
 import './App.css'
+import type { Lake } from './types';
+import LakeCard from "./components/LakeCard.tsx";
 
-//TypeScript type for the lake response from backend
-type Lake = {
-  id:number;
-  name:string;
-  latitude:number;
-  longitude:number;
-  normalLevel:number;
-  //can be null so make sure
-  currentLevel:number|null;
-  measuredAt:string|null;
-}
+
 function App() {
 
   // a list of lakes
@@ -19,28 +11,22 @@ function App() {
 
   //run this code only once using [] for it to stop looping
   useEffect(() => {
+      //fetch from the backend API
     fetch("https://lakecheck.onrender.com/api/lakes")
         .then(response => response.json())
         .then(data => setLake(data))
   }, [])
 
-  return (
-    <>
-      <h1>LakeCheck</h1>
-      <ul>
-        {/* unordered list */}
-        {lakes.map(lake => (
-            <li key={lake.id}>{lake.name}, latitude: {lake.latitude} longitude {lake.longitude},
-              normal water level: {lake.normalLevel}, current water level: {lake.currentLevel},
-              measured at: {lake.measuredAt}</li>
-        ))
-        }
-      </ul>
-    </>
 
-
-
-  )
+    return (
+        <>
+            <h1>LakeCheck</h1>
+            {/* map each lake into a card key being the id and the lake being the lake using the component LakeCard*/}
+            {lakes.map(lake => (
+                <LakeCard key={lake.id} lake={lake} />
+            ))}
+        </>
+    );
 }
 
 export default App
