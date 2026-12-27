@@ -4,18 +4,19 @@ import type { Lake } from './types';
 import LakeCard from "./components/LakeCard.tsx";
 import LakeMap from "./components/LakeMap.tsx";
 
-
+// for the API URL as an enviroment variable with a default
+const API_URL = import.meta.env.VITE_API_URL ?? "https://lakecheck.onrender.com"
 function App() {
 
   // a list of lakes
-  const [lakes, setLake] = useState<Lake[]>([]);
+  const [lakes, setLakes] = useState<Lake[]>([]);
 
   //run this code only once using [] for it to stop looping
   useEffect(() => {
       //fetch from the backend API
-    fetch("https://lakecheck.onrender.com/api/lakes")
+    fetch(`${API_URL}/api/lakes`)
         .then(response => response.json())
-        .then(data => setLake(data))
+        .then(data => setLakes(data))
   }, [])
 
 
