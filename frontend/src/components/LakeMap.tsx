@@ -2,10 +2,27 @@
 import { MapContainer, TileLayer, Marker, Popup} from 'react-leaflet';
 import type {Lake} from "../types";
 
+//imports for the missing icon
+import L from 'leaflet';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
 //Prop so that we can pull out the "lakes" object array
 type LakeMapProp = {
     lakes: Lake[];
 };
+
+//make the icon
+const pinIcon = L.icon({
+    iconUrl: markerIcon,
+    iconRetinaUrl: markerIcon2x,
+    shadowUrl: markerShadow,
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41],
+});
 
 
 function LakeMap({lakes}: LakeMapProp){
@@ -17,7 +34,7 @@ function LakeMap({lakes}: LakeMapProp){
                 />
             {/* now use a map function to map each lake and drop a pin there the key of each mapped item being the id */}
             {lakes.map(lake => (
-                <Marker key={lake.id} position={[lake.latitude, lake.longitude]}>
+                <Marker key={lake.id} position={[lake.latitude, lake.longitude]} icon ={pinIcon}>
                     <Popup>
                         <div>
                             Lake {lake.name}
