@@ -7,6 +7,7 @@ import L from 'leaflet';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+import {Link} from "react-router";
 
 //Prop so that we can pull out the "lakes" object array
 type LakeMapProp = {
@@ -43,6 +44,9 @@ function LakeMap({lakes}: LakeMapProp){
                             Current level: {
                             lake.currentLevel === null ? "No data yet" : `${lake.currentLevel} ft`
                         }
+                        </div>
+                        <div>
+                            <Link to={`/lakes/${lake.id}`}>View lake</Link>
                         </div>
                     </Popup>
                 </Marker>
