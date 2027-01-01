@@ -10,3 +10,9 @@ export type Lake = {
     currentLevel:number|null;
     measuredAt:string|null;
 }
+
+//type for the reading API response
+export type Reading = {
+    value:number;
+    measuredAt:string;
+}
